@@ -1,0 +1,74 @@
+﻿using DAL.Interface;
+using Microsoft.AspNetCore.Mvc;
+using MutexCompany.Models;
+
+namespace MutexCompany.Controllers
+{
+    public class EmployeeController : Controller
+    {
+        public readonly IRepository _repo;
+        public EmployeeController(IRepository repo)
+        {
+            _repo = repo;
+        }
+        [HttpGet]
+        public async Task<IActionResult> Login()
+        {
+            return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> Login(Admins userDetail)
+        {
+            var res = new DAL.Models.Admin
+            {
+                Email = userDetail.Email,
+                Password = userDetail.Password,
+            };
+            var result = await _repo.Authenticate(res);
+            if (result)
+            {
+                return RedirectToAction("HomePage");
+            }
+            return View(userDetail);
+        }
+        [HttpGet]
+        public async Task<IActionResult> Show()
+        {
+            var res = await _repo.GetEmployees();
+            return View(res);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> MoreDetails(int id)
+        {
+            var res = await _repo.GetDetails(id);
+            return View(res);
+        }
+        [HttpGet]
+        public async Task<IActionResult> Create()
+        {
+            return View();
+        }
+        [HttpPost]
+        public async Task<IActionResult> Create(Employees data)
+        {
+            var res = new DAL.Models.Employee
+            {
+                EmpName = data.EmpName,
+                EmpDept = data.EmpDept,
+                EmpSalary = data.EmpSalary,
+                Location = data.Location
+            };
+            var result = await _repo.AddEmployee(res);
+            if (result)
+            {
+                return RedirectToAction("Show");
+            }
+            return View(data);
+        }
+        public IActionResult Homepage()
+        {
+            return View();
+        }
+    }
+}
